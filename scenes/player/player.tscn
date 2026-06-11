@@ -5,6 +5,9 @@
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_dovo2"]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dovo2"]
+size = Vector2(80, 60)
+
 [node name="Player" type="CharacterBody2D" unique_id=46706739]
 script = ExtResource("1_dovo2")
 
@@ -17,3 +20,10 @@ shape = SubResource("CapsuleShape2D_dovo2")
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1212730543]
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=202787456]
+
+[node name="AttackArea" type="Area2D" parent="." unique_id=591337926]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" unique_id=339069390]
+shape = SubResource("RectangleShape2D_dovo2")
+
+[connection signal="body_entered" from="AttackArea" to="." method="_on_attack_area_body_entered"]

@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://f8b71i6lc3va"]
+
+[ext_resource type="Script" uid="uid://ddn7qs0mygj80" path="res://scripts/enemy.gd" id="1_7k104"]
+[ext_resource type="Texture2D" uid="uid://cgijo4gscj6cx" path="res://icon.svg" id="2_4gyqm"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_qi2p4"]
+radius = 30.0
+height = 60.0
+
+[node name="Enemy" type="CharacterBody2D" unique_id=1641551821]
+script = ExtResource("1_7k104")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=857365709]
+texture = ExtResource("2_4gyqm")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=460233235]
+shape = SubResource("CapsuleShape2D_qi2p4")
+
+[node name="Label" type="Label" parent="." unique_id=363378127]
+offset_left = -40.0
+offset_top = -80.0
+offset_right = 34.0
+offset_bottom = -57.0
+text = "HP: 50/50"
