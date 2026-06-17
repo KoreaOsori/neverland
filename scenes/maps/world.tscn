@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://bg5ynv0kfvmal" path="res://scenes/player/player.tscn" id="1_pcytr"]
 [ext_resource type="PackedScene" uid="uid://f8b71i6lc3va" path="res://enemy.tscn" id="2_bxnbg"]
+[ext_resource type="PackedScene" uid="uid://neverland_hud" path="res://scenes/hud/HUD.tscn" id="3_hud"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bxnbg"]
 size = Vector2(9999, 32)
@@ -26,3 +27,5 @@ offset_bottom = 712.0
 position = Vector2(640, 300)
 
 [node name="Enemy" parent="." unique_id=1641551821 instance=ExtResource("2_bxnbg")]
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]

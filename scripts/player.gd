@@ -27,10 +27,24 @@ var is_facing_right = true
 # ─────────────────────────────
 @onready var attack_area = $AttackArea
 @onready var sprite = $Sprite2D
+@onready var game_manager = GameManager  # GameManager 자동 로드 참조
+
+# ─────────────────────────────
+# 플레이어 상태
+# ─────────────────────────────
+var is_dead = false
+var current_hp = 0  # 게임 시작 시 초기화
 
 func _ready() -> void:
 	# 공격 범위 초기 비활성화
 	attack_area.monitoring = false
+	
+	# AttackArea 신호 연결
+	attack_area.body_entered.connect(_on_attack_area_body_entered)
+	
+	# 플레이어 HP 초기화 (GameManager와 동기화)
+	current_hp = game_manager.hp
+	print("[플레이어] 초기 HP: ", current_hp, " / ", game_manager.max_hp)
 
 # ─────────────────────────────
 # 매 프레임 처리
@@ -107,16 +121,19 @@ func _do_attack() -> void:
 	var offset = 60 if is_facing_right else -60
 	attack_area.position.x = offset
 
-	print("공격! 데미지: ", ATTACK_DAMAGE)
+	# GameManager 공격력 사용
+	var damage = game_manager.attack
+	print("[플레이어] 공격! 데미지: ", damage, " (공격력: ", game_manager.attack, ")")
 
 # ─────────────────────────────
 # 공격 범위에 적 감지
 # ─────────────────────────────
 func _on_attack_area_body_entered(body: Node2D) -> void:
 	if body.is_in_group("enemy"):
-		print("적 히트! 데미지: ", ATTACK_DAMAGE)
+		var damage = game_manager.attack
+		print("[플레이어] 적 히트! 데미지: ", damage)
 		if body.has_method("take_damage"):
-			body.take_damage(ATTACK_DAMAGE)
+			body.take_damage(damage)
 
 # ─────────────────────────────
 # 스프라이트 방향 전환
@@ -124,3 +141,68 @@ func _on_attack_area_body_entered(body: Node2D) -> void:
 func _flip(face_right: bool) -> void:
 	is_facing_right = face_right
 	sprite.flip_h = not face_right
+
+# ─────────────────────────────
+# 피격 처리
+# ─────────────────────────────
+func take_damage(damage: int) -> void:
+	# 이미 죽었으면 무시
+	if is_dead:
+		return
+	
+	# 회피 판정 (GameManager의 회피율 적용)
+	var rand = randf() * 100.0
+	if rand < game_manager.evasion:
+		print("[플레이어] 회피!")
+		return
+	
+	# 최종 데미지 계산: damage - 플레이어 방어력
+	var final_damage = max(1, damage - game_manager.defense)
+	current_hp = max(0, current_hp - final_damage)
+	
+	# 게임 매니저 HP 동기화
+	game_manager.hp = current_hp
+	
+	# ─────────────────────────────
+	# 신호 발생 (UI 업데이트)
+	# ─────────────────────────────
+	game_manager.hp_changed.emit()
+	
+	# ─────────────────────────────
+	# 데미지 숫자 표시
+	# ─────────────────────────────
+	_show_damage_number(final_damage)
+	
+	# 피격 표시
+	sprite.modulate = Color.RED
+	await get_tree().create_timer(0.1).timeout
+	sprite.modulate = Color.WHITE
+	
+	print("[플레이어] 피해: ", final_damage, " | HP: ", current_hp, "/", game_manager.max_hp)
+	
+	# 죽음 판정
+	if current_hp <= 0:
+		_die()
+
+func _die() -> void:
+	is_dead = true
+	print("[플레이어] 사망!")
+	# 게임 오버 처리는 나중에 구현
+	# get_tree().reload_current_scene()
+
+# ─────────────────────────────
+# 데미지 숫자 표시
+# ─────────────────────────────
+func _show_damage_number(damage: int) -> void:
+	"""플레이어 위에 데미지 숫자 표시"""
+	var floating_label_scene = preload("res://scenes/ui/FloatingLabel.tscn")
+	var floating_label = floating_label_scene.instantiate()
+	
+	# 플레이어 위 중앙에 표시 (y = -50)
+	var display_pos = global_position + Vector2(0, -50)
+	floating_label.show_damage(damage, display_pos)
+	
+	# 월드에 추가 (독립적 노드)
+	get_tree().root.add_child(floating_label)
+	
+	print("[시스템] 데미지 표시: -", damage)
